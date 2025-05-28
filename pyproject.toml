@@ -1,0 +1,84 @@
+[project]
+name = "studentappapi"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiosqlite>=0.21.0",
+    "alembic>=1.15.2",
+    "asyncpg>=0.30.0",
+    "bs4>=0.0.2",
+    "fake-headers>=1.0.2",
+    "fastapi>=0.115.11",
+    "greenlet>=3.1.1",
+    "httpx>=0.28.1",
+    "lxml>=5.3.2",
+    "pdfplumber>=0.11.6",
+    "pydantic-core>=2.27.2",
+    "pydantic-settings>=2.8.1",
+    "pydantic[email]>=2.10.6",
+    "pytest>=8.3.5",
+    "pytest-asyncio>=0.26.0",
+    "requests>=2.32.3",
+    "ruff>=0.11.1",
+    "sqlalchemy>=2.0.39",
+    "uvicorn>=0.34.0",
+]
+
+[tool.ruff]
+exclude = [
+    ".bzr",
+    ".direnv",
+    ".eggs",
+    ".git",
+    ".git-rewrite",
+    ".hg",
+    ".mypy_cache",
+    ".nox",
+    ".pants.d",
+    ".pytype",
+    ".ruff_cache",
+    ".svn",
+    ".tox",
+    ".venv",
+    "__pypackages__",
+    "_build",
+    "buck-out",
+    "build",
+    "dist",
+    "node_modules",
+    "venv",
+    "migration",
+    "pdf_extractor",
+]
+indent-width = 4
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "W",
+    "C",
+    "F",
+    "N",
+    "ASYNC",
+    "C4",
+    "COM",
+    "PIE",
+    "T20",
+    "RET",
+    "SIM",
+    "TID",
+    "ARG",
+    "PL",
+    "UP",
+    "FA",
+    "I",
+]
+ignore = ["E501"]
+
+fixable = ["ALL"]
+unfixable = []
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
