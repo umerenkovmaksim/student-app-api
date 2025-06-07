@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from src.auth.router import router as auth_router
 from src.feedback.router import router as feedback_router
@@ -16,11 +17,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.get('/')
+
+@app.get("/")
 async def root():
-    return 'API is running'
+    return "API is running"
+
 
 app.include_router(schedule_router)
 app.include_router(student_router)
 app.include_router(auth_router)
 app.include_router(feedback_router)
+
+Instrumentator().instrument(app).expose(app)

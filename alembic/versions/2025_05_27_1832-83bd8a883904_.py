@@ -5,17 +5,17 @@ Revises:
 Create Date: 2025-05-27 18:32:34.693611
 
 """
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
 
+from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = '83bd8a883904'
-down_revision: Union[str, None] = None
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | None = None
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
@@ -33,7 +33,7 @@ def upgrade() -> None:
     sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('chat_id'),
-    sa.UniqueConstraint('short_name')
+    sa.UniqueConstraint('short_name'),
     )
     op.create_table('teachers',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
@@ -46,7 +46,7 @@ def upgrade() -> None:
     sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('short_name'),
-    sa.UniqueConstraint('telegram_id')
+    sa.UniqueConstraint('telegram_id'),
     )
     op.create_table('lessons',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
@@ -61,9 +61,9 @@ def upgrade() -> None:
     sa.Column('split', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
-    sa.ForeignKeyConstraint(['group_id'], ['groups.id'], ),
-    sa.ForeignKeyConstraint(['teacher_id'], ['teachers.id'], ),
-    sa.PrimaryKeyConstraint('id')
+    sa.ForeignKeyConstraint(['group_id'], ['groups.id'] ),
+    sa.ForeignKeyConstraint(['teacher_id'], ['teachers.id'] ),
+    sa.PrimaryKeyConstraint('id'),
     )
     op.create_table('students',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
@@ -75,11 +75,11 @@ def upgrade() -> None:
     sa.Column('group_id', sa.Integer(), nullable=True),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
-    sa.ForeignKeyConstraint(['group_id'], ['groups.id'], ),
+    sa.ForeignKeyConstraint(['group_id'], ['groups.id'] ),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('email'),
     sa.UniqueConstraint('student_id'),
-    sa.UniqueConstraint('telegram_id')
+    sa.UniqueConstraint('telegram_id'),
     )
     op.create_table('feedbacks',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
@@ -88,8 +88,8 @@ def upgrade() -> None:
     sa.Column('text', sa.String(), nullable=False),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
-    sa.ForeignKeyConstraint(['user_id'], ['students.id'], ),
-    sa.PrimaryKeyConstraint('id')
+    sa.ForeignKeyConstraint(['user_id'], ['students.id'] ),
+    sa.PrimaryKeyConstraint('id'),
     )
     op.create_table('groupleaderships',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
@@ -97,9 +97,9 @@ def upgrade() -> None:
     sa.Column('user_id', sa.Integer(), nullable=False),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
-    sa.ForeignKeyConstraint(['group_id'], ['groups.id'], ),
-    sa.ForeignKeyConstraint(['user_id'], ['students.id'], ),
-    sa.PrimaryKeyConstraint('id')
+    sa.ForeignKeyConstraint(['group_id'], ['groups.id'] ),
+    sa.ForeignKeyConstraint(['user_id'], ['students.id'] ),
+    sa.PrimaryKeyConstraint('id'),
     )
     op.create_table('studentconfirmations',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
@@ -113,8 +113,8 @@ def upgrade() -> None:
     sa.Column('attempts', sa.Integer(), nullable=True),
     sa.Column('created_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(), server_default=sa.text('now()'), nullable=False),
-    sa.ForeignKeyConstraint(['exist_user'], ['students.id'], ),
-    sa.PrimaryKeyConstraint('id')
+    sa.ForeignKeyConstraint(['exist_user'], ['students.id'] ),
+    sa.PrimaryKeyConstraint('id'),
     )
     # ### end Alembic commands ###
 

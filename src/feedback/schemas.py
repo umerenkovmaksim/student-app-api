@@ -17,3 +17,8 @@ class SFeedbackCreate(BaseModel):
     user_id: int
     title: str
     text: str
+
+
+class SFeedbackFilter(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    user_id: int | None = None

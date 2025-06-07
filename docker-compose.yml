@@ -3,8 +3,6 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    networks:
-      - studentapp_network
     environment:
       - DB_URL=postgresql+asyncpg://postgres:lNaXXtgFNi0Ac1NZf3RcF3bEwZb9v3@db:5432/postgres
     ports:
@@ -18,8 +16,6 @@ services:
   db: 
     image: postgres:latest
     restart: always
-    networks:
-      - studentapp_network
     user: postgres
     environment:
       - POSTGRES_PASSWORD=lNaXXtgFNi0Ac1NZf3RcF3bEwZb9v3
@@ -36,15 +32,29 @@ services:
   adminer: 
     image: adminer
     restart: always
-    networks:
-      - studentapp_network
     ports:
       - "8080:8080"
+      
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+
+  grafana:
+    image: grafana/grafana  
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-data:/var/lib/grafana
+  
 
 volumes:
   pgdata:
-
-networks:
-  studentapp_network: 
-    driver: bridge 
+  grafana-data:
 

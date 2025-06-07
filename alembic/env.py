@@ -9,9 +9,9 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
 from src.database import DATABASE_URL, Base
-from src.feedback.models import *
-from src.schedule.models import *
-from src.students.models import *
+from src.feedback.models import Feedback
+from src.schedule.models import Lesson, Teacher
+from src.students.models import Group, GroupLeadership, Student, StudentConfirmation
 
 sys.path.insert(0, dirname(dirname(abspath(__file__))))
 

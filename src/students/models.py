@@ -1,7 +1,12 @@
+from __future__ import annotations
+from typing import TYPE_CHECKING
 from sqlalchemy import BigInteger, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from src.database import Base, int_pk, str_null_true, str_uniq
+
+if TYPE_CHECKING:
+    from src.feedback.models import Feedback
 
 
 class Group(Base):
@@ -13,8 +18,8 @@ class Group(Base):
     major_profile: Mapped[str_null_true]
     chat_id: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=True)
 
-    students: Mapped[list['Student']] = relationship('Student', back_populates='group')
-    lessons: Mapped[list['Lesson']] = relationship('Lesson', back_populates='group') # type: ignore  # noqa: F821
+    students: Mapped[list["Student"]] = relationship("Student", back_populates="group")
+    lessons: Mapped[list["Lesson"]] = relationship("Lesson", back_populates="group")  # type: ignore  # noqa: F821
 
 
 class Student(Base):
@@ -24,15 +29,21 @@ class Student(Base):
     email: Mapped[str] = mapped_column(unique=True, nullable=True)
     first_name: Mapped[str_null_true]
     last_name: Mapped[str_null_true]
-    group_id: Mapped[int] = mapped_column(ForeignKey('groups.id'), nullable=True)
+    group_id: Mapped[int] = mapped_column(ForeignKey("groups.id"), nullable=True)
 
-    group: Mapped['Group'] = relationship(back_populates='students', cascade="all,delete")
-    feedbacks: Mapped[list['Feedback']] = relationship('Feedback', back_populates='user', cascade="all,delete") # type: ignore  # noqa: F821
+    group: Mapped["Group"] = relationship(
+        back_populates="students", cascade="all,delete"
+    )
+    feedbacks: Mapped[list["Feedback"]] = relationship(  # noqa: F821
+        "Feedback", back_populates="user", cascade="all,delete"
+    )
+
 
 class GroupLeadership(Base):
     id: Mapped[int_pk]
-    group_id: Mapped[int] = mapped_column(ForeignKey('groups.id'), nullable=False)
-    user_id: Mapped[int] = mapped_column(ForeignKey('students.id'), nullable=False)
+    group_id: Mapped[int] = mapped_column(ForeignKey("groups.id"), nullable=False)
+    user_id: Mapped[int] = mapped_column(ForeignKey("students.id"), nullable=False)
+
 
 class StudentConfirmation(Base):
     id: Mapped[int_pk]
@@ -42,8 +53,6 @@ class StudentConfirmation(Base):
     first_name: Mapped[str_null_true]
     last_name: Mapped[str_null_true]
 
-    exist_user: Mapped[int] = mapped_column(ForeignKey('students.id'), nullable=True)
+    exist_user: Mapped[int] = mapped_column(ForeignKey("students.id"), nullable=True)
     code: Mapped[str]
     attempts: Mapped[int] = mapped_column(default=3, nullable=True)
-
-

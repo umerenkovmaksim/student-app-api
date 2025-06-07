@@ -12,18 +12,21 @@ class SStudentConfirmation(BaseModel):
     code: str
     attempts: int
 
+
 class SStudentConfirmationCreate(BaseModel):
     model_config = ConfigDict(from_attributes=True)
-    student_id: int | None = Field(None)
-    telegram_id: int | None = Field(None)
+    student_id: int | None = None
+    telegram_id: int | None = None
     email: EmailStr = Field(...)
-    first_name: str | None = Field(None)
-    last_name: str | None = Field(None)
+    first_name: str | None = None
+    last_name: str | None = None
+
 
 class SStudentConfirmationCheck(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     email: EmailStr = Field(...)
     code: str = Field(...)
+
 
 class SGroupLeadershipCheck(BaseModel):
     model_config = ConfigDict(from_attributes=True)

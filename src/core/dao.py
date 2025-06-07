@@ -1,5 +1,4 @@
-import typing
-
+from typing import Any, Type, List, Tuple, Dict
 from sqlalchemy import delete as sqlalchemy_delete
 from sqlalchemy import update as sqlalchemy_update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -8,13 +7,13 @@ from sqlalchemy.future import select
 
 
 class BaseDAO:
-    model: type = None
-    order_by: typing.Any = None
+    model: Type
+    order_by: str | None = None
 
     @classmethod
     async def find_all(
-        cls, session: AsyncSession, order_by: typing.Any = None, **filter_by: typing.Any,
-    ) -> list[model]:
+        cls, session: AsyncSession, order_by: str | None = None, **filter_by: Any
+    ) -> List[Any]:
         query = select(cls.model).filter_by(**filter_by)
         if order_by:
             query = query.order_by(getattr(cls.model, order_by))
@@ -22,84 +21,78 @@ class BaseDAO:
         return result.scalars().all()
 
     @classmethod
-    async def find_one_or_none_by_id(cls, session: AsyncSession, id: int) -> model:
-        query = select(cls.model).filter_by(id=id)
-        result = await session.execute(query)
-        return result.scalar_one_or_none()
-
-    @classmethod
     async def find_one_or_none(
-        cls, session: AsyncSession, **filter_by: typing.Any,
-    ) -> model:
+        cls, session: AsyncSession, **filter_by: Any
+    ) -> Any | None:
         query = select(cls.model).filter_by(**filter_by)
         result = await session.execute(query)
         return result.scalar_one_or_none()
 
     @classmethod
-    async def add(cls, session: AsyncSession, **values: typing.Any) -> model:
+    async def add(cls, session: AsyncSession, **values: Any) -> Any:
         new_instance = cls.model(**values)
         session.add(new_instance)
         try:
             await session.commit()
-        except Exception as e:
-            await session.rollback()
-            raise e
-        return new_instance
-
-    @classmethod
-    async def add_many(
-        cls, session: AsyncSession, items: list[dict[str, typing.Any]],
-    ) -> list[model]:
-        objects = []
-        for item in items:
-            new_instance = cls.model(**item)
-            session.add(new_instance)
-            objects.append(new_instance)
-        try:
-            await session.commit()
+            return new_instance
         except SQLAlchemyError as e:
             await session.rollback()
             raise e
-        return objects
+
+    @classmethod
+    async def add_many(
+        cls, session: AsyncSession, items: List[Dict[str, Any]]
+    ) -> List[Any]:
+        objects = []
+        try:
+            for item in items:
+                new_instance = cls.model(**item)
+                session.add(new_instance)
+                objects.append(new_instance)
+            await session.commit()
+            return objects
+        except SQLAlchemyError as e:
+            await session.rollback()
+            raise e
 
     @classmethod
     async def update(
-        cls, session: AsyncSession, filter_by: dict[str, typing.Any], **values: typing.Any,
+        cls, session: AsyncSession, filter_by: Dict[str, Any], **values: Any
     ) -> int:
         query = (
             sqlalchemy_update(cls.model)
             .where(*[getattr(cls.model, k) == v for k, v in filter_by.items()])
             .values(**values)
-            .execution_options(synchronize_session='fetch')
+            .execution_options(synchronize_session="fetch")
         )
-        result = await session.execute(query)
         try:
+            result = await session.execute(query)
             await session.commit()
+            return result.rowcount
         except SQLAlchemyError as e:
             await session.rollback()
             raise e
-        return result.rowcount
 
     @classmethod
     async def delete(
-        cls, session: AsyncSession, delete_all: bool = False, **filter_by: typing.Any,
+        cls, session: AsyncSession, delete_all: bool = False, **filter_by: Any
     ) -> int:
         if not delete_all and not filter_by:
-            raise ValueError('No objects to delete')
+            raise ValueError("No objects to delete")
 
         query = sqlalchemy_delete(cls.model).filter_by(**filter_by)
-        result = await session.execute(query)
         try:
+            result = await session.execute(query)
             await session.commit()
+            return result.rowcount
         except SQLAlchemyError as e:
             await session.rollback()
             raise e
-        return result.rowcount
 
     @classmethod
     async def get_or_create(
-        cls, session: AsyncSession, **values: typing.Any,
-    ) -> tuple[model, bool]:
+        cls, session: AsyncSession, **values: Any
+    ) -> Tuple[Any, bool]:
         try:
             instance = await cls.find_one_or_none(session=session, **values)
             if instance:
